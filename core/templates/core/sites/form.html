@@ -1,0 +1,44 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<h3>📡 Site Form</h3>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <input class="form-control" name="site_name"
+           value="{{ site.site_name|default:'' }}"
+           placeholder="Site Name">
+
+    <input class="form-control" name="cell_name"
+           value="{{ site.cell_name|default:'' }}"
+           placeholder="Cell Name">
+
+    <input class="form-control" name="pci"
+           value="{{ site.pci|default:'' }}"
+           placeholder="PCI">
+
+    <input class="form-control" name="dlnarfcn"
+           value="{{ site.dlnarfcn|default:'' }}"
+           placeholder="dlnarfcn">
+
+
+    <input class="form-control" name="x"
+           value="{{ site.x|default:'' }}"
+           placeholder="X">
+
+    <input class="form-control" name="y"
+           value="{{ site.y|default:'' }}"
+           placeholder="Y">
+
+    
+
+    <input class="form-control" name="azimuth"
+           value="{{ site.azimuth|default:'' }}"
+           placeholder="Azimuth">
+
+    <button class="btn btn-success">Save</button>
+</form>
+
+{% endblock %}

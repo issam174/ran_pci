@@ -1,0 +1,35 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<h3>
+    {% if edit_user %}✏️ Edit User{% else %}➕ Add User{% endif %}
+</h3>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <div class="mb-3">
+        <label>Username</label>
+        <input type="text" name="username"
+               value="{{ edit_user.username|default:'' }}"
+               class="form-control">
+    </div>
+
+    <div class="mb-3">
+        <label>Email</label>
+        <input type="email" name="email"
+               value="{{ edit_user.email|default:'' }}"
+               class="form-control">
+    </div>
+
+    <div class="mb-3">
+        <label>Password</label>
+        <input type="password" name="password"
+               class="form-control"
+               placeholder="Leave empty to keep old password">
+    </div>
+
+    <button class="btn btn-success">Save</button>
+</form>
+{% endblock %}

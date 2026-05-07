@@ -1,0 +1,68 @@
+{% extends "core/base.html" %}
+{% block content %}
+
+<h3>📡 {{ site_name }}</h3>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>Cell</th>
+            <th>PCI</th>
+            <th>PCI Mod3</th>
+            <th>DLNARFCN</th>
+            <th>Azimuth</th>
+            <th>ML Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for c in cells %}
+
+        <tr>
+
+            <td>{{ c.cell_name }}</td>
+
+            <td><b>{{ c.pci }}</b></td>
+
+            <td>
+                <span style="
+                    padding:4px 10px;
+                    border-radius:15px;
+                    color:white;
+                    background:
+                        {% if c.pci_mod3 == 0 %}#198754
+                        {% elif c.pci_mod3 == 1 %}#fd7e14
+                        {% elif c.pci_mod3 == 2 %}#dc3545
+                        {% else %}#6c757d
+                        {% endif %};
+                ">
+                    {{ c.pci_mod3 }}
+                </span>
+            </td>
+
+            <td>{{ c.dlnarfcn }}</td>
+
+            <td>{{ c.azimuth }}°</td>
+
+            <td>
+                <span style="
+                    padding:4px 10px;
+                    border-radius:15px;
+                    color:white;
+                    background:
+                        {% if c.ml_status == 'Collision' %}red
+                        {% elif c.ml_status == 'Confusion' %}orange
+                        {% else %}green
+                        {% endif %};
+                ">
+                    {{ c.ml_status }}
+                </span>
+            </td>
+
+        </tr>
+
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

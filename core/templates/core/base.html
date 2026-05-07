@@ -1,0 +1,164 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>RAN PCI </title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+<a href="{% url 'pci_page' %}" class="nav-link">
+    PCI Planner
+</a>
+    <style>
+        body {
+            background: #f4f6f9;
+            margin: 0;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #0d6efd;
+            padding: 0px;
+            color: white;
+        }
+      
+
+    .sidebar-header {
+    display: flex;
+    align-items: center;   /* vertical centré */
+    justify-content: flex-start;
+    padding: 8px 10px;
+    gap: 8px;              /* espace entre logo et texte */
+    margin: 0;
+}
+
+.sidebar-header img {
+    width: 85px;
+    height: auto;
+    display: block;
+    margin: 0;
+}
+
+.sidebar-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: white;
+    margin: 0;
+}
+        .sidebar h4 {
+            margin-bottom: 20px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* CONTENT */
+        .content {
+            margin-left: 260px;
+            padding: 20px;
+        }
+
+        .topbar {
+            background: white;
+            padding: 10px 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+       <!-- LOGO TOP LEFT -->
+<div class="sidebar-header">
+
+    <img src="{% static 'img/orange.png' %}" alt="Logo">
+
+    <span class="sidebar-title">📡RAN_PCI</span>
+
+</div>
+
+
+    <a href="{% url 'home' %}">
+        <i class="bi bi-house"></i> Home
+    </a>
+
+    <a href="{% url 'site_list' %}">
+        <i class="bi bi-table"></i> Sites
+    </a>
+
+    <a href="{% url 'user_list' %}">
+        <i class="bi bi-people"></i> Users
+    </a>
+
+    
+
+    <a href="{% url 'import_excel' %}">
+        <i class="bi bi-upload"></i> Import Excel
+    </a>
+
+    <a href="{% url 'map' %}">
+        <i class="bi bi-geo-alt"></i> Map
+    </a>
+    
+    <a href="{% url 'pci_page' %}">
+        📡 PCI Planner
+    </a>
+    <hr>
+
+    <a href="{% url 'logout' %}">
+        <i class="bi bi-box-arrow-right"></i> Logout
+    </a>
+
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content">
+
+    <!-- TOP BAR -->
+    <div class="topbar d-flex justify-content-between align-items-center">
+
+        <div>
+            <strong>RAN PCI Network </strong>
+        </div>
+
+        <div>
+            {% if user.is_authenticated %}
+                👤 {{ user.username }}
+            {% else %}
+                Guest
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- PAGE CONTENT -->
+    {% block content %}
+    {% endblock %}
+
+</div>
+
+</body>
+</html>

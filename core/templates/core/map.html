@@ -1,0 +1,289 @@
+{% extends "core/base.html" %}
+{% block content %}
+
+<h3>🗺️ RAN PCI Map</h3>
+
+<div id="map" style="height:85vh; border-radius:12px;"></div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.Default.css"/>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+
+<style>
+.leaflet-popup-content{
+    overflow-x:hidden !important;
+}
+</style>
+
+<script>
+
+// ================= MAP =================
+var map = L.map('map').setView([34, 9], 6);
+
+L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap'
+}).addTo(map);
+
+// ================= CLUSTER =================
+var markers = L.markerClusterGroup({
+    disableClusteringAtZoom: 14
+});
+
+// ================= DATA =================
+var sites = {{ sites_json|safe }};
+
+// ================= SECTORS =================
+var sectorLayers = [];
+
+function clearSectors(){
+    sectorLayers.forEach(l => map.removeLayer(l));
+    sectorLayers = [];
+}
+
+// ================= COLOR ML =================
+function getColor(status){
+    if(status === "Collision") return "red";
+    if(status === "Confusion") return "orange";
+    return "green";
+}
+
+// ================= SITE GLOBAL COLOR =================
+function getSiteColor(site){
+
+    // priorité alarme PCI
+    if(site.is_alarm) return "#dc3545";
+
+    let hasCollision = false;
+    let hasConfusion = false;
+
+    site.cells.forEach(c => {
+        if(c.ml_status === "Collision") hasCollision = true;
+        if(c.ml_status === "Confusion") hasConfusion = true;
+    });
+
+    if(hasCollision) return "red";
+    if(hasConfusion) return "orange";
+
+    return "green";
+}
+// ================= DRAW SECTOR =================
+function drawSector(lat, lng, azimuth){
+
+    const radius = 0.01;
+    const angle = 30;
+    const toRad = d => d * Math.PI / 180;
+
+    let pts = [[lat, lng]];
+
+    for(let i = azimuth - angle; i <= azimuth + angle; i += 5){
+        pts.push([
+            lat + radius * Math.sin(toRad(i)),
+            lng + radius * Math.cos(toRad(i))
+        ]);
+    }
+
+    pts.push([lat, lng]);
+
+    let polygon = L.polygon(pts, {
+        color: "red",
+        fillColor: "red",
+        fillOpacity: 0.25,
+        weight: 2
+    }).addTo(map);
+
+    sectorLayers.push(polygon);
+
+    const endLat = lat + radius * 1.2 * Math.sin(toRad(azimuth));
+    const endLng = lng + radius * 1.2 * Math.cos(toRad(azimuth));
+
+    let line = L.polyline([
+        [lat, lng],
+        [endLat, endLng]
+    ], {
+        color: "blue",
+        weight: 3
+    }).addTo(map);
+
+    sectorLayers.push(line);
+
+    let label = L.marker([endLat, endLng], {
+        icon: L.divIcon({
+            className: "",
+            iconAnchor: [20, 10],
+            html: `
+                <div style="
+                    background:white;
+                    padding:3px 6px;
+                    border-radius:6px;
+                    border:1px solid #999;
+                    font-size:11px;
+                    font-weight:bold;
+                    color:black;
+                    white-space:nowrap;
+                ">
+                    ${azimuth}°
+                </div>
+            `
+        })
+    }).addTo(map);
+
+    sectorLayers.push(label);
+}
+
+// ================= LOOP =================
+sites.forEach(function(site){
+
+    if(site.lat && site.lon){
+
+        var marker = L.circleMarker([site.lat, site.lon], {
+            radius: 8,
+            color: getSiteColor(site),
+            fillOpacity: 0.8
+        });
+
+        let html = `
+        <div style="
+            min-width:450px;
+            max-width:450px;
+            max-height:300px;
+            overflow:auto;
+            padding:5px;
+            box-sizing:border-box;
+        ">
+            <h6 style="margin-bottom:10px;">📡 ${site.site_name}</h6>
+
+            <table style="
+                width:100%;
+                font-size:12px;
+                border-collapse:collapse;
+                table-layout:fixed;
+            ">
+                <thead>
+                    <tr style="background:#f1f1f1;">
+                        <th>Cell</th>
+                        <th>PCI</th>
+                        <th>PCI Mod3</th>
+                        <th>DLNARFCN</th>
+                        <th>Azimuth</th>
+                        <th>ML</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        site.cells.forEach(function(c){
+
+            let mod3 = c.pci_mod3 ?? -1;
+            let status = c.ml_status ?? "OK";
+
+            let mlColor = getColor(status);
+
+            let mod3Color = "#6c757d";
+
+            if(mod3 === 0) mod3Color = "#198754";
+            if(mod3 === 1) mod3Color = "#fd7e14";
+            if(mod3 === 2) mod3Color = "#dc3545";
+
+            html += `
+                <tr style="border-bottom:1px solid #ddd;">
+                    <td style="padding:5px; word-break:break-word;">
+                        ${c.cell_name || "-"}
+                    </td>
+
+                    <td style="padding:5px; font-weight:bold;">
+                        ${c.pci ?? "-"}
+                    </td>
+
+                    <td style="padding:5px;">
+                        <span style="
+                            background:${mod3Color};
+                            color:white;
+                            padding:4px 8px;
+                            border-radius:20px;
+                            font-weight:bold;
+                            font-size:11px;
+                        ">
+                            ${mod3 === -1 ? "-" : mod3}
+                        </span>
+                    </td>
+
+                    <td style="padding:5px;">
+                        ${c.dlnarfcn ?? "-"}
+                    </td>
+
+                    <td style="padding:5px;">
+                        ${c.azimuth ?? "-"}°
+                    </td>
+
+                    <td style="padding:5px;">
+                        <span style="
+                            background:${mlColor};
+                            color:white;
+                            padding:4px 8px;
+                            border-radius:20px;
+                            font-weight:bold;
+                            font-size:11px;
+                        ">
+                            ${status}
+                        </span>
+                    </td>
+                </tr>
+            `;
+        });
+
+        html += `
+                </tbody>
+            </table>
+
+            <br>
+
+            <b>Site Status:</b>
+            <span style="
+                background:${getSiteColor(site)};
+                color:white;
+                padding:5px 10px;
+                border-radius:20px;
+                font-weight:bold;
+            ">
+                ${site.is_alarm
+    ? "PCI Alarm"
+    : site.cells.some(c => c.ml_status === "Collision")
+        ? "Collision"
+        : site.cells.some(c => c.ml_status === "Confusion")
+            ? "Confusion"
+            : "OK"}
+            </span>
+        </div>
+        `;
+
+        marker.bindPopup(html);
+
+        marker.on("click", function(){
+
+            clearSectors();
+
+            site.cells.forEach(function(c){
+                if(c.azimuth !== null && c.azimuth !== undefined){
+                    drawSector(
+                        Number(site.lat),
+                        Number(site.lon),
+                        Number(c.azimuth)
+                    );
+                }
+            });
+
+        });
+
+        markers.addLayer(marker);
+    }
+
+});
+
+map.addLayer(markers);
+
+</script>
+
+{% endblock %}

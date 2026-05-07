@@ -1,0 +1,121 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+    <h3>📡 Sites Radio</h3>
+
+    <form method="GET" class="d-flex" style="width:420px;">
+        <input type="text"
+               name="q"
+               value="{{ query }}"
+               class="form-control me-2"
+               placeholder="🔍 Search site / cell / PCI / dlnarfcn">
+
+        <button class="btn btn-primary">
+            Search
+        </button>
+
+        {% if query %}
+        <a href="{% url 'site_list' %}" class="btn btn-secondary ms-2">
+            Reset
+        </a>
+        {% endif %}
+    </form>
+
+    <a href="{% url 'site_create' %}" class="btn btn-success">
+        ➕ Add Site
+    </a>
+
+</div>
+
+<table class="table table-hover table-striped shadow-sm">
+    <thead class="table-dark">
+        <tr>
+            <th>Site</th>
+            <th>Cell</th>
+            <th>PCI</th>
+            <th>dlnarfcn</th>
+            <th>X</th>
+            <th>Y</th>
+            <th>Azimuth</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for site in page_obj %}
+        <tr>
+            <td>{{ site.site_name }}</td>
+            <td>{{ site.cell_name }}</td>
+            <td>{{ site.pci }}</td>
+            <td>{{ site.dlnarfcn }}</td>
+            <td>{{ site.x }}</td>
+            <td>{{ site.y }}</td>
+            <td>{{ site.azimuth }}</td>
+             <td>
+                <a href="{% url 'site_update' site.id %}"
+                   class="btn btn-primary btn-sm">
+                    ✏️ Edit
+                </a>
+
+                <a href="{% url 'site_delete' site.id %}"
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('Delete this site ?')">
+                    🗑 Delete
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+
+        {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1">« First</a>
+            </li>
+
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ page_obj.previous_page_number }}">
+                    Previous
+                </a>
+            </li>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}">
+                        {{ num }}
+                    </a>
+                </li>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ page_obj.next_page_number }}">
+                    Next
+                </a>
+            </li>
+
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ page_obj.paginator.num_pages }}">
+                    Last »
+                </a>
+            </li>
+        {% endif %}
+
+    </ul>
+</nav>
+{% endblock %}

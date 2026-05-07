@@ -1,0 +1,84 @@
+{% extends "core/base.html" %}
+{% block content %}
+
+<h2>PCI Auto Allocation</h2>
+
+<div style="width:400px; margin-top:30px;">
+
+    <label>Site Name</label>
+    <input id="site_name" class="form-control">
+
+    <br>
+
+    <label>Longitude (x)</label>
+    <input id="x" class="form-control">
+
+    <br>
+
+    <label>Latitude (y)</label>
+    <input id="y" class="form-control">
+
+    <br>
+
+    <label>DLNARFCN</label>
+    <input id="freq" class="form-control">
+
+    <br>
+
+    <label>Nombre secteurs</label>
+    <select id="sectors" class="form-control">
+        <option value="3">3 secteurs</option>
+        <option value="4">4 secteurs</option>
+    </select>
+
+    <br>
+
+    <button onclick="getPCI()" class="btn btn-primary">
+        GET NEW PCI
+    </button>
+
+</div>
+
+<hr>
+
+<div id="result"></div>
+
+<script>
+function getPCI(){
+
+    let x = document.getElementById("x").value;
+    let y = document.getElementById("y").value;
+    let freq = document.getElementById("freq").value;
+    let sectors = document.getElementById("sectors").value;
+
+    fetch(`/get-new-pci/?x=${x}&y=${y}&dlnarfcn=${freq}&sectors=${sectors}`)
+    .then(res => res.json())
+    .then(data => {
+
+        let html = `
+            <h3>Suggested PCI</h3>
+            <table class="table table-bordered">
+                <tr>
+                    <th>Sector</th>
+                    <th>PCI</th>
+                </tr>
+        `;
+
+        data.suggested_pci.forEach((pci, i)=>{
+            html += `
+                <tr>
+                    <td>Sector ${i+1}</td>
+                    <td><b>${pci}</b></td>
+                </tr>
+            `;
+        });
+
+        html += "</table>";
+
+        document.getElementById("result").innerHTML = html;
+    });
+
+}
+</script>
+
+{% endblock %}

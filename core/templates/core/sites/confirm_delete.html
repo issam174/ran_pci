@@ -1,0 +1,29 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="card p-4 shadow-sm">
+
+    <h4>⚠️ Confirm Delete</h4>
+
+    <p>Are you sure you want to delete:</p>
+
+    <strong>{{ site.site_name }} - {{ site.cell_name }}</strong>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="mt-3">
+            <button class="btn btn-danger">
+                🗑 Yes, Delete
+            </button>
+
+            <a href="{% url 'site_list' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}
