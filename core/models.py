@@ -1,7 +1,6 @@
 from django.db import models
 
 
-
 class AlarmPCI(models.Model):
     site_name = models.CharField(max_length=100, db_index=True)
     alarme = models.CharField(max_length=255)
@@ -9,11 +8,13 @@ class AlarmPCI(models.Model):
 
     def __str__(self):
         return f"{self.site_name} - {self.alarme}"
+
+
 class SiteRadio(models.Model):
     site_name = models.CharField(max_length=100)
     cell_name = models.CharField(max_length=100)
     pci = models.IntegerField(null=True, blank=True)
-    
+
     dlnarfcn = models.IntegerField(null=True, blank=True)
     x = models.FloatField(null=True, blank=True)
     y = models.FloatField(null=True, blank=True)

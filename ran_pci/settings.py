@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-fm()u7d*_5(=84a##0kbr=!f!3!vub$lqcc0gdd(fi0!#8i8gf
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
 
 # Application definition
@@ -37,9 +37,13 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'core',
-    'ml',
+    
+    'core.apps.CoreConfig',
+
+   
+    'ml.apps.MlConfig',
 ]
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -80,7 +84,7 @@ DATABASES = {
         'NAME': 'ran_pci_db',
         'USER': 'ran_user',
         'PASSWORD': '1234',
-        'HOST': 'localhost',
+        'HOST': 'db',
         'PORT': '5432',
     }
 }

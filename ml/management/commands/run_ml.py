@@ -3,20 +3,16 @@ from core.models import SiteRadio
 from ml.utils import predict_pci
 import pandas as pd
 
-
 class Command(BaseCommand):
 
     def handle(self, *args, **kwargs):
 
         qs = SiteRadio.objects.all().values(
             'id',
-            'site_name',
-            'cell_name',
             'pci',
             'dlnarfcn',
             'x',
-            'y',
-            'azimuth'
+            'y'
         )
 
         df = pd.DataFrame(list(qs))
@@ -25,11 +21,20 @@ class Command(BaseCommand):
             self.stdout.write("No data")
             return
 
-        df = predict_pci(df)
+        # 🔥 ML prediction
+        df["ml_result"] = predict_pci(df)
 
-        for _, row in df.iterrows():
-            SiteRadio.objects.filter(id=row['id']).update(
-                ml_result=row['ml_result']
+        # 🔥 BULK UPDATE (IMPORTANT)
+        objs = [
+            SiteRadio(
+                id=row["id"],
+                ml_result=row["ml_result"]
             )
+            for _, row in df.iterrows()
+        ]
 
-        self.stdout.write(self.style.SUCCESS("ML run completed"))
+        SiteRadio.objects.bulk_update(objs, ["ml_result"])
+
+        self.stdout.write(self.style.SUCCESS(
+            f"ML run completed on {len(df)} sites"
+        ))

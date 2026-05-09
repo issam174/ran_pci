@@ -19,14 +19,13 @@ model = joblib.load(MODEL_PATH)
 # =========================
 
 def predict_pci(df):
+
     df = df.copy().reset_index(drop=True)
 
-    # --- convert coordinates ---
     coords = np.radians(df[['y', 'x']].values)
 
-    # --- build spatial index ---
     tree = BallTree(coords, metric='haversine')
-    radius = 5 / 6371  # 5 km
+    radius = 5 / 6371
 
     neighbors = tree.query_radius(coords, r=radius)
 
@@ -39,19 +38,13 @@ def predict_pci(df):
     same_pci_neighbors = np.zeros(n)
     mod3_conflict = np.zeros(n)
 
-    # =========================
-    # FAST LOOP (optimized)
-    # =========================
-
     for i, neigh in enumerate(neighbors):
 
-        # remove self
         neigh = neigh[neigh != i]
 
         if len(neigh) == 0:
             continue
 
-        # filter same site (vectorized)
         valid = site[neigh] != site[i]
         neigh = neigh[valid]
 
@@ -59,22 +52,12 @@ def predict_pci(df):
             continue
 
         nb_neighbors[i] = len(neigh)
-
         same_pci_neighbors[i] = np.sum(pci[neigh] == pci[i])
-
         mod3_conflict[i] = np.sum((pci[neigh] % 3) == (pci[i] % 3))
-
-    # =========================
-    # ADD FEATURES
-    # =========================
 
     df['nb_neighbors'] = nb_neighbors.astype(int)
     df['same_pci_neighbors'] = same_pci_neighbors.astype(int)
     df['mod3_conflict'] = mod3_conflict.astype(int)
-
-    # =========================
-    # MODEL PREDICTION
-    # =========================
 
     X = df[
         [
@@ -87,7 +70,7 @@ def predict_pci(df):
             'same_pci_neighbors',
             'mod3_conflict'
         ]
-    ]
+    ].fillna(0)
 
     pred = model.predict(X)
 
@@ -98,6 +81,8 @@ def predict_pci(df):
         3: "PCI Mod3 Conflict"
     }
 
-    df['ml_result'] = pd.Series(pred).map(mapping)
+    df['ml_result'] = [
+        mapping.get(int(p), "Unknown") for p in pred
+    ]
 
     return df

@@ -9,3 +9,18 @@ staticfiles/
 *.joblib
 .idea/
 .vscode/
+
+# backup postgres
+backup.sql
+
+# python cache
+*.pyo
+*.pyd
+
+# docker local volumes / overrides
+postgres_data/
+docker-compose.override.yml
+
+# OS files
+.DS_Store
+Thumbs.db
